@@ -6,7 +6,7 @@ This is the durable engineering record for the wireless epee prototype. It
 captures agreed direction, measured facts, assumptions, unresolved questions,
 and test evidence. Update it whenever a decision changes or a test is run.
 
-Last updated: 2026-09-30
+Last updated: 2026-12-12
 
 ## Project Goal
 
@@ -269,6 +269,24 @@ wired or wireless. The first wireless combination is explicitly named
 scoring authority and continues its existing UART output to the matrix display.
 See `WIRELESS_EPEE_MODE_INTEGRATION_PLAN.md` for staged implementation and exit
 criteria.
+
+### 2026-12-12: Dedicated XIAO nRF52840 ESB receiver + PhotoMOS 3-pin relay
+
+Instead of receiving wireless weapon packets on the FSM ESP32 (whose single
+radio is shared between `AP + STA` Wi-Fi and cloud MQTT-over-TLS), Phase 1
+moves to three **Seeed Studio XIAO nRF52840** boards running Nordic Enhanced
+ShockBurst (`nrf_to_nrf`, 1 Mbps, Channel 76 / 2476 MHz):
+
+- **2x weapon transmitters** (`470 Ohm` pull-up + `10 nF` filter on `D0`,
+  `2.0 ms` local contact qualification, `1..255` `hitSeq` counter with `0`
+  reserved for post-boot idle, staggered retries and heartbeats).
+- **1x dedicated receiver MCU** driving two **PhotoMOS SSRs (`TLP241A` /
+  `TLP222A`)** via `220 Ohm` series resistors (with nRF52840 `H0H1` high-drive
+  enabled) wired across the FSM's Left/Right 3-pin epee inputs (`20 ms` minimum
+  pulse stretch + continuous hold passthrough for `AutoRef` long-hit gestures).
+
+See `PHASE1_NRF52840_RELAY_DESIGN.md` and `sketches/` for the complete BOM,
+wiring map, and Phase 1 TX/RX firmware.
 
 ## Open Questions
 
